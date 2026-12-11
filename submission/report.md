@@ -65,9 +65,18 @@ Lệnh `run_lab.py probe` gửi cùng một prompt grounding (không có claim) 
 
 ## 3. Token-Budget Sweep
 
-TODO: bảng token_sweep.csv; nhận xét max_pixels → visual_tokens / latency / memory.
-**Sweet spot** = max_pixels thấp nhất mà box hư hại còn sống (IoU ≥ 0.5). Đây là cấu hình nhóm khuyến nghị.
-Main và stress không gửi max_pixels, nên các prediction đó chạy ở mặc định của notebook (401408).
+Nhóm dùng Qwen3-VL-4B-Instruct trên Colab, gửi cùng một prompt grounding cho ảnh `sweep_damage` (4096 × 2733 px) một lần ở mỗi mức `max_pixels`. Gold box là `[457, 364, 729, 653]` theo chuẩn `xyxy` 0–1000. Bảng lấy từ [token_sweep.csv](token_sweep.csv), với độ trễ và bộ nhớ đỉnh do server trả về.
+
+| `max_pixels` | Visual tokens | Độ trễ server (ms) | Bộ nhớ đỉnh (MB) | Box dự đoán | IoU | IoU ≥ 0.5 | `trace_id` |
+|---:|---:|---:|---:|---|---:|:---:|---|
+| 100352 | 96 | 3599.5 | 2877.5 | `[312, 324, 738, 809]` | 0.3805 | Không | `7e6c1793ff164ade` |
+| 200704 | 187 | 3425.8 | 2902.5 | `[457, 360, 725, 655]` | 0.9655 | Có | `f7ff767d327a4680` |
+| 401408 | 384 | 3545.9 | 2955.5 | `[459, 363, 629, 661]` | 0.6131 | Có | `e4b8a67cd8cf4833` |
+| 802816 | 748 | 4248.2 | 3078.7 | `[317, 323, 733, 807]` | 0.3904 | Không | `017cd68553db4826` |
+
+**Sweet spot là `200704`** với IoU `0.9655`, mức thấp nhất vượt ngưỡng 0.5 trong bốn mức đã thử. Visual tokens tăng từ 96 lên 748 và bộ nhớ đỉnh tăng từ 2877.5 lên 3078.7 MB. Độ trễ server dao động giữa các mức, thấp nhất ở `200704` và cao nhất ở `802816` trong lượt đo này. Ở `802816`, box mở rộng về bên trái và xuống dưới gold box, nên IoU giảm còn 0.3904. Kết quả chỉ dựa trên một ảnh và một lượt đo mỗi mức.
+
+Nhóm đề xuất `200704` cho ảnh đã đo. Main và stress dùng mặc định `401408` của notebook.
 
 ## 4. Region IoU & Decision Accuracy
 
