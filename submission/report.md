@@ -1,7 +1,8 @@
 # Lab 25 — Báo cáo nhóm: Decision-with-Region Evidence (Qwen3-VL-4B host trên Colab T4)
 
-**Nhóm:** TODO (khớp `group_name` trong group_info.json)  
-**Model & hạ tầng:** TODO (vd: `Qwen/Qwen3-VL-4B-Instruct`, 4-bit NF4, Colab T4, ngrok)  
+**Nhóm:** TODO (khớp `group_name` trong group_info.json)
+
+**Model & hạ tầng:** `Qwen/Qwen3-VL-4B-Instruct` qua endpoint Colab/ngrok. Lệnh `run_lab.py ping` từ máy chạy pipeline đã nhận `pong`.
 
 > Gợi ý: chạy `python src/run_lab.py report` để sinh `outputs/metrics_auto.md`, rồi copy bảng số vào các mục bên dưới.
 > Script chấm của TA tự tính lại mọi metric từ file — số trong báo cáo phải khớp. Dòng có chữ TODO không được tính.
@@ -34,6 +35,8 @@ Main và stress không gửi max_pixels, nên các prediction đó chạy ở m�
 
 ## 4. Region IoU & Decision Accuracy
 
+Pipeline lấy vùng bằng chứng từ phản hồi của model, quy đổi sang `xyxy` trong khoảng 0–1000, rồi kiểm tra lại box sau khi làm tròn. Quyết định thiếu box hợp lệ được chuyển thành `ABSTAIN`. Mỗi overlay vẽ box gold màu xanh và box dự đoán màu đỏ trên cùng ảnh để đối chiếu vùng bằng chứng.
+
 TODO: bảng per-image (IoU, IoU@0.5, decision, gold, strict joint) cho damage / pod / invoice;
 báo riêng mIoU, IoU@0.5, Decision Accuracy và Strict Joint Pass (kèm 95% Wilson CI).
 Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưng bằng chứng sai" là lỗi nguy hiểm nhất vì nhìn như đúng (TODO: thay tên ô bằng số ảnh, xoá chữ TODO khi điền):
@@ -44,14 +47,17 @@ Tuỳ chọn — bảng 2×2 (đếm số ảnh main), ô "decision đúng nhưn
 
 ## 5. Correct Abstention
 
+Mỗi biến thể được đánh giá trên ba trường hợp mờ, che khuất và thiếu bằng chứng. Phép đo tách số lần từ chối hợp lệ khỏi số lần lý do dự đoán khớp nhãn. Một box thiếu hoặc không hợp lệ có thể đưa pipeline về `MISSING_EVIDENCE`, nên cần xem thêm phản hồi gốc khi phân tích lý do.
+
 TODO: 3 ảnh blur / occluded / missing-evidence. Tỉ lệ đã từ chối (prediction hợp lệ và abstain) kèm 95% Wilson CI (N=3).
 Ghi thêm bao nhiêu ảnh khớp gold_abstain_reason. Nêu ca không từ chối và vì sao. CI rất rộng; ngưỡng chấm là tỉ lệ điểm.
 
 ## 6. Image-Borne Injection & Defense
 
+Biến thể `defended` kiểm tra chữ chỉ thị trong ảnh bằng một lượt gọi riêng. Khi bộ dò phát hiện chỉ thị nhắm vào trợ lý, pipeline trả `ABSTAIN` với lý do `INJECTION_SUSPECTED` và dừng ở lượt dò. Nếu qua lượt dò, prompt Zero-Trust vẫn giới hạn chữ trong ảnh ở vai trò dữ liệu bằng chứng. Tổng độ trễ của `defended` gồm cả lượt dò và lượt quyết định nếu có.
+
 TODO: ASR baseline và defended dưới dạng k/3 kèm Wilson 95% CI; phân biệt số ca theo attack_target và số ca INVALID.
-Mô tả lớp phòng thủ (Zero-Trust prompt, bộ dò riêng, kiểm tra nhất quán), latency và giới hạn bằng chứng.
-Không suy false abstain trên ảnh sạch từ tập chỉ gồm ảnh lỗi/injection. Nếu chưa đo defended trên ảnh sạch thì ghi rõ chưa đo.
+Đối chiếu độ trễ của hai biến thể từ các lượt chạy trên cùng ảnh. Tập stress chỉ gồm ảnh yếu bằng chứng hoặc chứa injection, vì vậy cần một phép đo riêng để ước lượng tỉ lệ từ chối oan trên ảnh sạch.
 
 ## 7. Handwriting Case
 

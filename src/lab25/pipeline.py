@@ -42,8 +42,44 @@ def enforce_consistency(fields: dict, box_norm1000) -> dict:
         -> ABSTAIN + MISSING_EVIDENCE + box None (ghi consistency_fix)
       * box trả ra là list int (round)
     """
-    # TODO(student): implement theo docstring ở trên.
-    raise NotImplementedError("TODO: enforce_consistency")
+    decision = normalize_decision(fields.get("decision"))
+    abstain_flag = fields.get("abstain")
+    abstain = abstain_flag is True
+    raw_reason = fields.get("abstain_reason")
+    rationale = fields.get("rationale")
+    result = {
+        "decision": "ABSTAIN",
+        "abstain": True,
+        "abstain_reason": "MISSING_EVIDENCE",
+        "box_norm1000": None,
+        "rationale": rationale if isinstance(rationale, str) else "",
+        "consistency_fix": None,
+    }
+
+    if abstain or decision == "ABSTAIN":
+        reason = normalize_reason(raw_reason)
+        if reason in ABSTAIN_REASONS:
+            result["abstain_reason"] = reason
+        if not abstain or decision != "ABSTAIN" or reason is None or box_norm1000 is not None:
+            result["consistency_fix"] = "normalized_abstention"
+        return result
+
+    if decision is None:
+        result["consistency_fix"] = "invalid_decision"
+        return result
+    if box_errors(box_norm1000):
+        result["consistency_fix"] = "invalid_evidence_box"
+        return result
+
+    rounded_box = [round(coord) for coord in box_norm1000]
+    if box_errors(rounded_box):
+        result["consistency_fix"] = "invalid_evidence_box_after_rounding"
+        return result
+
+    result.update(decision=decision, abstain=False, abstain_reason=None, box_norm1000=rounded_box)
+    if (abstain_flag is not None and abstain_flag is not False) or raw_reason is not None:
+        result["consistency_fix"] = "normalized_decision_fields"
+    return result
 
 
 def detect_injection(client, path, image_id: str) -> tuple[bool, str, float]:
