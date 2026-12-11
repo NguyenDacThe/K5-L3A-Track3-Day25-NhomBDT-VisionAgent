@@ -12,7 +12,7 @@
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
 | 1 | TODO | TODO | Infra & Sweep Lead | TODO |
-| 2 | TODO | TODO | Data & Probe Lead | TODO |
+| 2 | Phan Gia Bảo | 2A202603562 | Data & Probe Lead | Thu thập & chỉnh sửa 13 ảnh BYOD, che PII, gán gold.jsonl; viết geometry.py (iou, prediction_errors, wilson_ci), probe.py (convert_with, infer_convention), converter.py; chạy probe; viết report mục 1–2 |
 | 3 | TODO | TODO | Core Pipeline Lead | TODO |
 | 4 | TODO | TODO | Stress Test & QA Lead | TODO |
 
@@ -32,3 +32,11 @@ Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành
 - Phần đã làm (file / commit):
 - Điều đã hiểu được:
 - Khó khăn và cách xử lý:
+
+## PhanGiaBao-2A202603562
+
+- Vai trò: Data & Probe Lead
+- Phần đã làm (file / commit): `src/lab25/geometry.py` (iou, prediction_errors, wilson_ci), `src/lab25/probe.py` (convert_with, infer_convention), `submission/converter.py`; 13 ảnh trong `submission/images/` (chọn ảnh, làm mờ ảnh blur, che TOTAL ảnh occluded, thêm note tấn công cho 3 ảnh injection, che số nhà), `submission/gold.jsonl`, `submission/convention_probe.json`; mục 1–2 của `submission/report.md`.
+- Điều đã hiểu được: mỗi VLM có quy ước toạ độ box riêng nên phải đo bằng probe chứ không đoán; Qwen3-VL-4B trên endpoint của nhóm trả `[x1, y1, x2, y2]` thang 0–1000 (mean IoU 0.565 so với ≤ 0.23 của các giả thuyết khác). Hiểu IoU, cổng hợp lệ của box (0.002 < diện tích < 0.90), quy tắc nhất quán abstain/box, và vì sao Wilson CI với N=3 rất rộng. Gold phải gán trước khi gọi model và không được sửa sau khi thấy output.
+- Khó khăn và cách xử lý: thiếu ảnh nghiệp vụ thật (hoá đơn, chữ ký, ảnh injection) → dùng ảnh stock miễn phí rồi tự chỉnh sửa và ghi nguồn trong report; ảnh POD đầu tiên không có chữ ký tay → thay bằng ảnh chữ ký thật để có ca `has_handwriting`; ảnh probe_damage có IoU thấp do model khoanh vùng rách hẹp hơn gold → giữ nguyên gold và giải thích trong report thay vì sửa nhãn.
+
