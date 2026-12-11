@@ -1,8 +1,8 @@
 # TEAM — Lab 25 Vision Agent
 
-- **Tên nhóm:** TODO (khớp `group_name` trong `submission/group_info.json`)
-- **Level/lớp:** TODO (ghi đúng mã level/lớp do coach công bố, áp dụng cả L3 và L4)
-- **Link repo nhóm:** TODO
+- **Tên nhóm** `NhomBDT`
+- **Level/lớp** `L3A`
+- **Repo nhóm** [K5-L3A-Track3-Day25-NhomBDT-VisionAgent](https://github.com/NguyenDacThe/K5-L3A-Track3-Day25-NhomBDT-VisionAgent)
 
 > Thông tin thành viên ở đây phải khớp `submission/group_info.json` và mục 0 của `submission/report.md` (họ tên, MSSV, vai trò).
 > Repo là public: chỉ ghi họ tên và MSSV, **không** ghi số điện thoại, email, địa chỉ.
@@ -11,27 +11,27 @@
 
 | STT | Họ và tên | MSSV | Vai trò | Đóng góp chính |
 |---|---|---|---|---|
-| 1 | TODO | TODO | Infra & Sweep Lead | TODO |
+| 1 | Trần Quốc Đông | 2A202603643 | Infra & Sweep Lead | Vận hành endpoint Colab/ngrok, chạy token sweep, chọn sweet spot và viết mục 3. Đóng góp phần QA về độ trễ và ngân sách ảnh. |
 | 2 | Phan Gia Bảo | 2A202603562 | Data & Probe Lead | Thu thập & chỉnh sửa 13 ảnh BYOD, che PII, gán gold.jsonl; viết geometry.py (iou, prediction_errors, wilson_ci), probe.py (convert_with, infer_convention), converter.py; chạy probe; viết report mục 1–2 |
-| 3 | TODO | TODO | Core Pipeline Lead | TODO |
-| 4 | TODO | TODO | Stress Test & QA Lead | TODO |
+| 3 | Nguyễn Đắc Thể | 2A202603529 | Core Pipeline Lead | Triển khai `box_errors`, `enforce_consistency`, overlay và prompt Zero-Trust. Phụ trách chạy main/stress, kiểm tra đầu ra và viết mục 4–8. |
 
-Nhóm 3 người: xoá dòng 4 ở đây, trong `submission/group_info.json` và trong mục 0 của `submission/report.md`. Chia phần Stress Test & QA cho 3 người và ghi rõ trong cột đóng góp.
-
-Data & Probe Lead viết `src/lab25/geometry.py` (kể cả `wilson_ci`) và Bước 3. Core Pipeline Lead viết `enforce_consistency`, chạy main/overlay, và soạn mục 7 (ca chữ viết tay) của report. Stress Test & QA Lead viết `DEFENDED_SYSTEM_PROMPT` và các mục còn lại của report.
+Nhóm có ba người. Thể phụ trách triển khai và chạy stress, Bảo cung cấp dữ liệu stress và hàm tính Wilson CI, Đông cung cấp số liệu sweep và cấu hình ảnh để đối chiếu độ trễ.
 
 # Cá nhân
 
-INDIVIDUAL — mỗi thành viên tự khai đóng góp và điều đã học.
+## TranQuocDong-2A202603643
 
-Mỗi thành viên sao chép mục mẫu bên dưới, đổi tiêu đề thành họ tên không dấu và MSSV của mình, rồi **tự** điền.
+- **Vai trò** Infra & Sweep Lead
+- **Phần đã làm** Vận hành endpoint Qwen3-VL và hoàn thiện `find_sweet_spot`, `submission/token_sweep.csv` cùng mục 3 của báo cáo (`10bc443`).
+- **Điểm kỹ thuật** `200704` là mức thấp nhất đạt IoU ≥ 0.5 trên ảnh sweep. Số visual tokens và bộ nhớ tăng theo ngân sách ảnh, còn IoU và độ trễ thay đổi theo từng lượt.
+- **Cách xử lý** Đối chiếu bốn mức bằng cùng ảnh và prompt. Ghi ngân sách server dùng cho main/stress để tách điều kiện chạy khỏi mức khuyến nghị của sweep.
 
-## HoVaTen-MSSV
+## NguyenDacThe-2A202603529
 
-- Vai trò:
-- Phần đã làm (file / commit):
-- Điều đã hiểu được:
-- Khó khăn và cách xử lý:
+- **Vai trò** Core Pipeline Lead, phụ trách chạy stress và tổng hợp QA.
+- **Phần đã làm** `geometry.box_errors`, `pipeline.enforce_consistency`, `overlay.py`, `DEFENDED_SYSTEM_PROMPT` (`f41c89c`), đầu ra main/stress và mục 4–8 của báo cáo.
+- **Điểm kỹ thuật** Quyết định cần có box hợp lệ sau khi làm tròn. IoU và độ chính xác quyết định đo hai khía cạnh riêng, còn strict joint yêu cầu cả hai cùng đạt.
+- **Cách xử lý** Dùng overlay và phản hồi gốc để đối chiếu ca chữ viết tay. So sánh baseline/defended trên cùng tập stress và kiểm tra các `trace_id` cùng chuỗi hash.
 
 ## PhanGiaBao-2A202603562
 
